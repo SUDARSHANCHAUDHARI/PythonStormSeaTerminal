@@ -8,6 +8,15 @@
 
 PythonStormSeaTerminal is the terminal version of the WebGPU storm sea. A Dutch-style sailing ship heads into the swell, heaving, pitching and rolling on the long waves while whitecaps break around it; the camera cuts between five shots, and in a storm lightning strikes in front of it. It is a single Python file with no dependencies, for anyone who wants a moving sea picture in a terminal window.
 
+## Screenshots
+
+Frames drawn by `stormsea.py` for a 200 × 56 terminal, shown cell for cell.
+
+![PythonStormSeaTerminal screenshot 1: storm, chase camera](screenshots/screenshot-1.jpg)
+![PythonStormSeaTerminal screenshot 2: storm with lightning](screenshots/screenshot-2.jpg)
+![PythonStormSeaTerminal screenshot 3: rough sea, side camera](screenshots/screenshot-3.jpg)
+![PythonStormSeaTerminal screenshot 4: calm sea, orbit camera](screenshots/screenshot-4.jpg)
+
 ## Overview
 
 `stormsea.py` runs the same scene logic as the three.js page, ported line for line from its twin, [ThreeJSWebGPUStormSea](https://github.com/SUDARSHANCHAUDHARI/ThreeJSWebGPUStormSea): the wave spectrum, the two FFT cascades, the ship's buoyancy and springs, the camera shots and the lightning give the same numbers from the same seed, to about 1e-13. Each terminal cell is an upper half block `▀` with its own top and bottom colour, so every cell holds two square pixels and the frame reads as a small picture rather than letters. Every frame the ocean is solved again on two 64 × 64 grids, a ray from the camera meets the sea for every pixel, and the ship is drawn on top as flat-shaded polygons.
