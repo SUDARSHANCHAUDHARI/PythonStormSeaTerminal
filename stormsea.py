@@ -18,6 +18,7 @@ import os
 import re
 import select
 import shutil
+import signal
 import sys
 import time
 from types import SimpleNamespace as NS
@@ -1673,19 +1674,48 @@ def main():
     old = None
     if termios and sys.stdin.isatty():
         old = termios.tcgetattr(fd)
-        tty.setcbreak(fd)
-    out.write("\x1b[?1049h\x1b[?25l\x1b[48;2;%d;%d;%dm\x1b[2J" % HUD_BG + (MOUSE_ON if old else ""))
-    out.flush()
+
+    def enter():
+        if old:
+            tty.setcbreak(fd)
+        out.write("\x1b[?1049h\x1b[?25l\x1b[48;2;%d;%d;%dm\x1b[2J" % HUD_BG + (MOUSE_ON if old else ""))
+        out.flush()
+
+    def leave():
+        if old:
+            termios.tcsetattr(fd, termios.TCSADRAIN, old)
+        out.write((MOUSE_OFF if old else "") + "\x1b[0m\x1b[2J\x1b[?25h\x1b[?1049l")
+        out.flush()
+
+    redraw, suspend = [False], [False]
+
+    def on_suspend(signum, frame):            # Ctrl+Z: only note it; the loop suspends between frames
+        suspend[0] = True
+
+    def do_suspend():                         # give the shell a clean terminal, take it back on fg
+        suspend[0] = False
+        leave()
+        signal.signal(signal.SIGTSTP, signal.SIG_DFL)
+        os.kill(os.getpid(), signal.SIGTSTP)  # stops here until the shell resumes us
+        signal.signal(signal.SIGTSTP, on_suspend)
+        enter()
+        redraw[0] = True
+
+    if old and hasattr(signal, "SIGTSTP"):
+        signal.signal(signal.SIGTSTP, on_suspend)
+    enter()
     view, size, paused, stride = None, None, False, 1
     fps, slow, quick, frames, acc = 0.0, 0, 0, 0, 0.0
     last = time.monotonic()
     try:
         while True:
+            if suspend[0]:
+                do_suspend()
             now = time.monotonic()
             dt, last = min(0.1, now - last), now
             W, rows = scene_size()
-            if (W, rows) != size:
-                size = (W, rows)
+            if (W, rows) != size or redraw[0]:
+                size, redraw[0] = (W, rows), False
                 out.write("\x1b[0m\x1b[48;2;%d;%d;%dm\x1b[2J" % HUD_BG)
                 view = View(W, rows) if W >= MIN_W and rows >= MIN_H - STATUS_ROWS else None
                 last = time.monotonic()            # building the tables is not scene time
@@ -1739,10 +1769,9 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        if old:
-            termios.tcsetattr(fd, termios.TCSADRAIN, old)
-        out.write((MOUSE_OFF if old else "") + "\x1b[0m\x1b[2J\x1b[?25h\x1b[?1049l")
-        out.flush()
+        if old and hasattr(signal, "SIGTSTP"):
+            signal.signal(signal.SIGTSTP, signal.SIG_DFL)
+        leave()
 
 
 if __name__ == "__main__":
