@@ -1,6 +1,6 @@
 # PythonStormSeaTerminal
 
-**Project page:** https://stormsea.py.sudarshantechlabs.com
+**Project page:** https://stormsea-py.sudarshantechlabs.com
 
 **Web version:** (not deployed yet)
 
