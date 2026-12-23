@@ -1,8 +1,8 @@
 # PythonStormSeaTerminal
 
-**Project page:** https://stormsea-py.sudarshantechlabs.com
+**Web version:** https://stormsea-three.sudarshantechlabs.com
 
-**Web version:** (not deployed yet)
+**Project page:** https://stormsea-py.sudarshantechlabs.com
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Python 3](https://img.shields.io/badge/python-3-blue) ![Terminal](https://img.shields.io/badge/platform-terminal-lightgrey)
 
