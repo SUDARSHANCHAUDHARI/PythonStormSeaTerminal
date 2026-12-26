@@ -14,7 +14,7 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const page = resolve(repo, '../../ThreeJS/ThreeJSWebGPUStormSea/index.html');
 
 if (!existsSync(page)) {
-  console.error(`Twin page not found: ${page}\nCheck out ThreeJSWebGPUStormSea next to PythonProjects (sudarshan_repos/ThreeJS/).`);
+  console.error(`Twin page not found: ${page}\nCheck out ThreeJSWebGPUStormSea at ../../ThreeJS/ThreeJSWebGPUStormSea, relative to this repository.`);
   process.exit(2);
 }
 const html = readFileSync(page, 'utf8');
